@@ -1,0 +1,11 @@
+# Vim temporary files
+*.swp
+*.swo
+*~
+
+# Python cache
+--pycache__/
+*.pyc
+
+# OS files
+.DS_Store

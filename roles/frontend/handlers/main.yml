@@ -1,0 +1,7 @@
+---
+# handlers file for roles/frontend
+- name: Restart Apache
+  become: true
+  service:
+    name: httpd
+    state: restarted

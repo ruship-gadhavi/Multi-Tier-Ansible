@@ -1,0 +1,6 @@
+---
+- name: Frontend Web server Setup
+  hosts: frontend
+  become: true
+  roles:
+    - frontend

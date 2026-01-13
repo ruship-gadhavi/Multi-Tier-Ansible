@@ -1,0 +1,10 @@
+<VirtualHost *:80>
+
+    ServerName frontend.local
+
+    ProxyPreserveHost On
+
+    ProxyPass "/api/" "http://172.16.177.131:5000/"
+    ProxyPassReverse "/api/" "http://172.16.177.131:5000/"
+
+</VirtualHost>

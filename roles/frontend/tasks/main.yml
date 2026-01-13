@@ -1,0 +1,62 @@
+---
+# tasks file for roles/frontend
+- name: Installing Apache(Httpd)
+  become: true
+  dnf:
+    name: httpd
+    state: present
+
+- name: start and enable Apache service
+  become: true
+  systemd:
+    name: httpd
+    state: started
+    enabled: yes
+
+- name: Ensure firewall is running
+  become: true
+  systemd:
+    name: firewalld
+    state: started
+    enabled: yes
+
+- name: Open HTTP port 80
+  become: true
+  ansible.posix.firewalld:
+    service: http
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: Deploy frontend index.html
+  become: true
+  copy:
+    src: index.html
+    dest: /var/www/html/index.html
+    mode: '0644'
+
+- name: Enable Apache proxy configuration
+  become: true
+  copy:
+    dest: /etc/httpd/conf.d/proxy.conf
+    content: |
+      LoadModule proxy_module modules/mod_proxy.so
+      LoadModule proxy_http_module modules/mod_proxy_http.so
+
+      ProxyPreserveHost On
+      ProxyPass /api http://172.16.177.131:5000/
+      ProxyPassReverse /api http://172.16.177.131:5000/
+  notify: Restart Apache
+
+- name: Configure Apache reverse proxy to backend
+  become: true
+  copy:
+    dest: /etc/httpd/conf.d/proxy.conf
+    content: |
+      LoadModule proxy_module modules/mod_proxy.so
+      LoadModule proxy_http_module modules/mod_proxy_http.so
+
+      ProxyPreserveHost On
+      ProxyPass /api http://172.16.177.131:5000/
+      ProxyPassReverse /api http://172.16.177.131:5000/
+  notify: Restart Apache

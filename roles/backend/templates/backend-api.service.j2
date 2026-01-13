@@ -1,0 +1,14 @@
+[Unit]
+Description=Backend API Service
+After=network.target
+
+[Service]
+Type=simple
+User=ansible
+WorkingDirectory={{ backend_app_dir }}
+ExecStart=/usr/bin/python3 {{ backend_app_dir }}/app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

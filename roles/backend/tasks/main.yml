@@ -1,0 +1,65 @@
+---
+- name: Install backend required packages
+  become: true
+  dnf:
+    name:
+      - python3
+      - python3-pip
+      - firewalld
+    state: present
+
+- name: Install Flask
+  become: true
+  pip:
+    name: flask
+
+- name: Create backend application directory
+  become: true
+  file:
+    path: "{{ backend_app_dir }}"
+    state: directory
+    owner: ansible
+    group: ansible
+    mode: '0755'
+
+- name: Copy backend application code
+  become: true
+  copy:
+    src: app.py
+    dest: "{{ backend_app_dir }}/app.py"
+    owner: ansible
+    group: ansible
+    mode: '0755'
+
+- name: Deploy backend systemd service
+  become: true
+  template:
+    src: backend-api.service.j2
+    dest: /etc/systemd/system/backend-api.service
+  notify: Restart backend service
+
+- name: Reload systemd daemon
+  become: true
+  command: systemctl daemon-reload
+
+- name: Enable and start backend service
+  become: true
+  systemd:
+    name: backend-api
+    state: started
+    enabled: yes
+
+- name: Ensure firewalld is running
+  become: true
+  systemd:
+    name: firewalld
+    state: started
+    enabled: yes
+
+- name: Open backend port in firewall
+  become: true
+  ansible.builtin.firewalld:
+    port: "{{ backend_port }}/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes

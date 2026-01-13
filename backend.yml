@@ -1,0 +1,6 @@
+---
+- name: Configure Backend Server
+  hosts: backend
+  become: true
+  roles:
+    - backend
